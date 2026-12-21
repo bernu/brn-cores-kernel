@@ -50,11 +50,13 @@ final class KernelTest extends TestCase
 
     public function testCannotRegisterBootstrapperAfterBoot(): void
     {
+        $events = [];
         $kernel = new Kernel();
         $kernel->boot();
+        $bootstrapper = new RecordingBootstrapper('late', $events);
 
         $this->expectException(KernelException::class);
-        $kernel->registerBootstrapper(new RecordingBootstrapper('late', $events = []));
+        $kernel->registerBootstrapper($bootstrapper);
     }
 
     public function testBootFailureMarksKernelFailedAndRollsBackStartedBootstrappers(): void
@@ -93,8 +95,7 @@ final class RecordingBootstrapper implements BootstrapperInterface
     public function __construct(
         private readonly string $name,
         private array &$events
-    ) {
-    }
+    ) {}
 
     public function boot(KernelInterface $kernel): void
     {
@@ -115,7 +116,5 @@ final class FailingBootstrapper implements BootstrapperInterface
         throw new RuntimeException('Intentional test failure.');
     }
 
-    public function shutdown(KernelInterface $kernel): void
-    {
-    }
+    public function shutdown(KernelInterface $kernel): void {}
 }
