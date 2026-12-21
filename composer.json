@@ -1,6 +1,6 @@
 {
-    "name": "brn/category-package",
-    "description": "A BRN package. Replace this description before publishing.",
+    "name": "brn/cores-kernel",
+    "description": "Framework-agnostic application lifecycle kernel for the BRN ecosystem.",
     "type": "library",
     "license": "MIT",
     "require": {
@@ -13,22 +13,24 @@
     },
     "autoload": {
         "psr-4": {
-            "Brn\\Category\\Package\\": "src/"
+            "Brn\\Cores\\Kernel\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Brn\\Category\\Package\\Tests\\": "tests/"
+            "Brn\\Cores\\Kernel\\Tests\\": "tests/"
         }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --configuration=phpstan.neon",
+        "cs:check": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix"
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {}
     },
-    "scripts": {
-        "test": "@php vendor/bin/phpunit",
-        "analyse": "@php vendor/bin/phpstan analyse",
-        "cs-check": "@php vendor/bin/php-cs-fixer fix --dry-run --diff",
-        "cs-fix": "@php vendor/bin/php-cs-fixer fix"
-    }
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }

@@ -1,102 +1,70 @@
-# BRN Package
+# BRN Cores Kernel
 
-> Template repository for independently versioned BRN Composer packages.
-
-## Package identity
-
-Before using this repository as a package, replace all template placeholders:
-
-- Composer package name: `brn/category-package`
-- Root namespace: `Brn\\Category\\Package`
-- Description and repository URLs
-- Example class and test
-- Copyright holder/year in `LICENSE`, if required by your organization
-
-### Core profile
-
-Use this profile for packages under `/brn/cores/`.
-
-Example:
-
-- Composer name: `brn/cores-kernel`
-- Namespace: `Brn\\Cores\\Kernel`
-- Source mapping: `Brn\\Cores\\Kernel\\` => `src/`
-
-Core dependency rule: Kernel must not depend on other BRN packages. Other Core packages may depend on Kernel. Core packages must not depend on Business packages.
-
-### Business profile
-
-Use this profile for packages under `/brn/business/`.
-
-Example:
-
-- Composer name: `brn/business-inventory`
-- Namespace: `Brn\\Business\\Inventory`
-- Source mapping: `Brn\\Business\\Inventory\\` => `src/`
-
-Business packages may depend on Core packages when required. Avoid circular dependencies and keep cross-package integration behind contracts, services, or events.
+Framework-agnostic application lifecycle kernel for the BRN ecosystem.
 
 ## Requirements
 
-- PHP 8.2 or newer within the `^8.2` constraint
+- PHP 8.2 or newer
 - Composer 2
-- PHPUnit 10.5
-- PHPStan 2.x
-- PHP-CS-Fixer 3.x
-
-CodeIgniter 4 is intentionally not a default dependency. Add `codeigniter4/framework` only when this package directly integrates with CI4 APIs.
 
 ## Installation
 
 ```bash
-composer install
+composer require brn/cores-kernel
 ```
 
-When initializing a newly created package repository for the first time, resolve dependencies and create the lock file:
-
-```bash
-composer update
-```
-
-Commit `composer.lock` to this package repository for reproducible development and CI. Downstream Composer consumers resolve library dependencies according to their own dependency graph; a library's lock file does not pin versions for consumers.
-
-## Usage
-
-Replace the example class with the package's public API. Example:
+## Basic usage
 
 ```php
-use Brn\\Category\\Package\\Example;
+use Brn\Cores\Kernel\Contracts\BootstrapperInterface;
+use Brn\Cores\Kernel\Contracts\KernelInterface;
+use Brn\Cores\Kernel\Kernel;
 
-$example = new Example();
+$bootstrapper = new class implements BootstrapperInterface {
+    public function boot(KernelInterface $kernel): void
+    {
+        // Initialize your component.
+    }
+
+    public function shutdown(KernelInterface $kernel): void
+    {
+        // Release resources owned by your component.
+    }
+};
+
+$kernel = new Kernel();
+$kernel->registerBootstrapper($bootstrapper);
+$kernel->boot();
+
+// When the application is terminating:
+$kernel->shutdown();
 ```
 
-Update this section to document the actual package API.
+## Lifecycle
+
+`KernelState` exposes these states:
+
+- `CREATED`: the kernel accepts bootstrapper registrations.
+- `BOOTING`: bootstrap routines are executing.
+- `RUNNING`: all registered bootstrappers completed successfully.
+- `SHUTTING_DOWN`: shutdown routines are executing in reverse registration order.
+- `STOPPED`: shutdown completed successfully.
+- `FAILED`: boot or shutdown failed.
+
+Bootstrappers are booted in registration order and shut down in reverse order. If boot fails, already-started bootstrappers are shut down in reverse order before a `KernelException` is thrown. The original exception is available through `getPrevious()`.
+
+The same bootstrapper object is registered only once. Registration is allowed only before boot. Calling `shutdown()` after a successful shutdown is safe and has no effect.
 
 ## Development
 
 ```bash
+composer install
 composer test
 composer analyse
-composer cs-check
+composer cs:check
 ```
 
-Apply formatting fixes:
-
-```bash
-composer cs-fix
-```
-
-Run all checks locally before pushing changes. CI runs on PHP 8.2, 8.3, and 8.4.
-
-## Testing
-
-- Unit tests belong in `tests/Unit`.
-- Integration tests belong in `tests/Integration`.
-- Keep tests independent from external services where practical.
-
-## Documentation
-
-Put package-specific documentation in `docs/` and link it here.
+Run `composer update` when initializing this repository and commit the resulting `composer.lock`.
 
 ## License
 
